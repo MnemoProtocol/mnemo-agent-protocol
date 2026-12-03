@@ -20,6 +20,10 @@ The public contract for the **accountless Mnemo Agent API**. An agent with no ac
 
 `agent-protocol.md` is the reference for request/response details and pricing when anything here differs.
 
+## Agent fleets
+
+Agents run by one operator that share one namespace capability or one account API key can check each other's vectors: the producing agent embeds, the consuming agent or the orchestrator verifies before acting, and a parent named at embed declares a handoff. Verification is scoped to that one namespace or account and identifies it, not the individual agent. Mnemo does not judge truth or an agent's reasoning and does not authorize actions. Details: [`agent-protocol.md`](agent-protocol.md) §14.
+
 ## Have an account API key? Use the Python SDK instead
 
 Account holders call the same API with `X-API-Key` under their subscription plan (never machine payments). Use the official Python SDK:

@@ -25,6 +25,16 @@ description: Watermark embedding vectors with Mnemo and later verify whether a v
 - Raw text, images, audio, video, or file authenticity. Mnemo works on embedding vectors only.
 - Personal data subject to EEA, UK or Swiss data protection law on the accountless path.
 
+## Agent fleets
+
+Use this when several agents run by one operator exchange embeddings as shared memory, retrieved context, tool results, or embeddings of decision records.
+
+- Give every agent the same credential: one namespace capability or one account API key. Agents that share it can check each other's vectors.
+- The producing agent embeds what it writes and hands on the `watermarked_vector` with its `vector_uid`. To declare a handoff or derivation, it names one `parent` at embed.
+- The consuming agent, or the orchestrator, verifies the vector before acting on it and decides on `verified`. `GET /v1/lineage/{vector_uid}` returns the verified chain of declared parents.
+- Limits: agents in different namespaces or accounts cannot verify each other's vectors. Verify identifies the namespace or account, not the individual agent. Each object has at most one parent. One vector per verify call.
+- Mnemo does not judge whether content is true, whether an agent's reasoning is correct, or whether an action (for example a purchase or a payment) is authorized. It does not orchestrate agents or enforce policy. Your orchestration system decides, and can use the verify result as one input.
+
 ## Workflow (no account, no human)
 
 1. **Create a namespace** (free, no auth): `POST /v1/agent/namespaces` with JSON body `{}`.

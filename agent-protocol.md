@@ -636,3 +636,45 @@ curl -s -i -X POST $API/v1/agent/namespace/fund -H "X-Mnemo-Capability: $CAP"
 - Notifications, webhooks or callbacks — Mnemo never contacts an agent.
 - Payment assets and methods other than USDC on Base (x402 `exact` with EIP-3009), USDC.e on Tempo (MPP), and a card
   through a Stripe Shared Payment Token (MPP, `burst_500` only).
+
+## 14. Using Mnemo in a multi-agent workflow (informative)
+
+This section is guidance, not contract. It adds no endpoint and changes no behaviour: everything below uses the
+operations of §3 exactly as specified above.
+
+**When it applies.** Several agents run by one operator share one namespace (the same capability) or one account (the
+same API key) and exchange embeddings: shared memory, retrieved context, tool results, or embeddings of decision
+records. Mnemo is then the verification layer between the agent that produces a vector and the agent that uses it.
+
+**Pattern.**
+
+1. Give every agent of the fleet the same credential: one capability (§3.1) or one account API key. The optional
+   `agent_id` at namespace creation is a label only and grants nothing.
+2. The producing agent embeds what it writes (§3.3) and stores or hands on the `watermarked_vector` with its
+   `vector_uid`, never the original vector.
+3. To declare a handoff or a derivation, the producing agent names one `parent` at embed (§7). Mnemo verifies the
+   parent before it creates the child.
+4. The consuming agent, or the orchestrator, verifies the vector before acting on it (§3.5).
+5. `GET /v1/lineage/{vector_uid}` returns the verified chain of declared parents (§3.4, §7).
+
+**Reading the results.** Decide on `verified`, and accept the vector only if the returned `vector_uid` equals the one
+stored for that record (§3.5). `verified: false` is a normal, charged result: attribution could not be shown. It is not
+an error and not proof that the vector is foreign. `policy_ok` is a separate signal, as §3.5 describes. A lineage read
+that answers `409` with `chain_ok: false` means a link no longer verifies; treat the chain as unverified.
+
+**Agentic commerce and financial workflows.** A purchasing or financial agent can verify the vectors it retrieves
+before it acts on them. Mnemo does not authorize, approve or execute any transaction; the result is one input to the
+system that does.
+
+**Limits.**
+
+- Scope is one namespace or one account. Agents in different namespaces or accounts cannot verify each other's vectors;
+  there is no cross-organization verification.
+- Verify identifies the namespace or account, not the individual agent. Keep your own map from `vector_uid` to agent
+  if you need one.
+- Each object has at most one parent (§7).
+- One vector per verify call; the limits of §10 apply to the fleet's shared namespace as a whole.
+
+**What Mnemo does not establish.** Whether content is true, whether an agent's reasoning is correct, whether an action
+is authorized, agent governance, or execution policy. Mnemo does not orchestrate agents. Your orchestration system
+makes those decisions and can use the verify result as one input.

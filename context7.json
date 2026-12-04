@@ -19,7 +19,7 @@
     "Lineage: name a parent you own with parent at embed time; GET /v1/lineage/{vector_uid} returns that chain, each parent verified as yours. It does not check what the transformation did. Lineage reads are free.",
     "Have an account API key? Send X-API-Key; calls use the account's subscription plan, never machine payments. Use the official Python SDK: pip install mnemo-protocol, then from mnemo_sdk import MnemoClient.",
     "Python SDK repository: https://github.com/MnemoProtocol/mnemo-sdk (PyPI: mnemo-protocol). The SDK does not implement accountless namespaces, lineage or machine payments; for those, call this HTTP contract directly.",
-    "Not the unrelated PyPI packages mnemo, mnemo-sdk, mnemo-ai or mnemo-mcp. There is no public Mnemo MCP server; use the HTTP API.",
+    "Not the unrelated PyPI packages mnemo, mnemo-sdk, mnemo-ai or mnemo-mcp. Mnemo's MCP server is local stdio only, the `mcp` extra of mnemo-protocol: `uvx mnemo-protocol-mcp`. There is no hosted MCP endpoint. Guide: docs/mcp.md in the mnemo-sdk repository.",
     "Do not use the accountless path (accountless machine payments) for personal data subject to EEA, UK or Swiss data protection law.",
     "On 429 wait Retry-After. On 401 after expires_at or 410 EPHEMERAL_NAMESPACE_EXPIRED, create a new namespace (a funded namespace in its 24-hour grace answers 410 to embeds but can still be refilled).",
     "A 404 on POST /v1/agent/namespaces means accountless access is not enabled on that deployment.",

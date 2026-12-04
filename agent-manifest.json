@@ -1,7 +1,7 @@
 {
   "name": "Mnemo Agent API",
   "description": "HTTP API that gives embedding vectors a verifiable identity: embed (watermarked copy + vector_uid), verify (does this vector resolve to an object registered to your own namespace or account?), and lineage of parents you name at embed. Accountless: 0.01 USD per verify (USDC on Base via x402, or USDC.e on Tempo via MPP), or 500 verifications for 5.00 USD (x402, MPP Tempo, or a card via MPP and a Stripe Shared Payment Token); API keys: subscription, never x402. Own Mnemo-embedded vectors only; not a vector DB; no truth, authorship or ownership claims.",
-  "disambiguation": "Mnemo here is the embedding-vector provenance API at trymnemo.com (GitHub MnemoProtocol; PyPI mnemo-protocol, imported as mnemo_sdk). It is not the unrelated PyPI packages mnemo, mnemo-sdk, mnemo-ai or mnemo-mcp, and not an AI-memory app or MCP server.",
+  "disambiguation": "Mnemo here is the embedding-vector provenance API at trymnemo.com (GitHub MnemoProtocol; PyPI mnemo-protocol, imported as mnemo_sdk). It is not the unrelated PyPI packages mnemo, mnemo-sdk, mnemo-ai or mnemo-mcp, and not an AI-memory app. Mnemo's own MCP server is the `mcp` extra of mnemo-protocol (command `mnemo-protocol-mcp`); the PyPI package mnemo-protocol-mcp is its install name.",
   "website": "https://www.trymnemo.com",
   "api_base": "https://api.trymnemo.com",
   "documentation": "https://www.trymnemo.com/agent-protocol.md",
@@ -20,6 +20,20 @@
     "docs": "https://www.trymnemo.com/docs/sdk",
     "pypi": "https://pypi.org/project/mnemo-protocol/",
     "repository": "https://github.com/MnemoProtocol/mnemo-sdk"
+  },
+  "mcp_server": {
+    "name": "Mnemo Protocol MCP",
+    "install": "pip install \"mnemo-protocol[mcp]\"",
+    "run_without_install": "uvx mnemo-protocol-mcp",
+    "pypi_install_name": "mnemo-protocol-mcp",
+    "command": "mnemo-protocol-mcp",
+    "transport": "stdio (local); there is no hosted MCP endpoint",
+    "python": ">=3.10",
+    "credential": "one identity: the credential in the server's own environment (an account API key or a namespace capability); no tool takes a credential, account, namespace, header or payment argument",
+    "tools": ["mnemo_verify", "mnemo_embed", "mnemo_lineage", "mnemo_namespace_status", "mnemo_capabilities"],
+    "spends": "mnemo_verify consumes one verification per completed check, whether the answer is verified or not; the server never pays, signs or funds, and a 402 is returned to the caller as data",
+    "docs": "https://github.com/MnemoProtocol/mnemo-sdk/blob/main/docs/mcp.md",
+    "unrelated": "The PyPI and npm packages named mnemo-mcp are other projects"
   },
   "protocol_repository": "https://github.com/MnemoProtocol/mnemo-agent-protocol",
   "results": {
@@ -130,7 +144,7 @@
     "enterprise": "custom retention policy, governed by deployment configuration and contractual terms",
     "free_trial_note": "Free trial objects are kept until the trial ends (at most 30 days); Customer Content is then deleted after a 7-day grace period unless the account moves to a paid plan."
   },
-  "not_in_v1": ["MCP (planned)"],
+  "not_in_v1": ["a hosted (remote) MCP endpoint; the MCP server is local stdio only"],
   "legal": {
     "terms_of_service": "https://www.trymnemo.com/terms",
     "terms_version": "2026-10-12",

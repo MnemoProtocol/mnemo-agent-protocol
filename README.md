@@ -65,7 +65,7 @@ else:
 
 The SDK does not implement accountless namespaces, lineage or machine payments (x402, MPP); for those, use this contract over HTTP.
 
-Mnemo here is the embedding-vector provenance API at trymnemo.com (GitHub MnemoProtocol; PyPI mnemo-protocol, imported as mnemo_sdk). It is not the unrelated PyPI packages mnemo, mnemo-sdk, mnemo-ai or mnemo-mcp, and not an AI-memory app or MCP server.
+Mnemo here is the embedding-vector provenance API at trymnemo.com (GitHub MnemoProtocol; PyPI mnemo-protocol, imported as mnemo_sdk). It is not the unrelated PyPI packages mnemo, mnemo-sdk, mnemo-ai or mnemo-mcp, and not an AI-memory app. Mnemo's own MCP server is the `mcp` extra of mnemo-protocol (command `mnemo-protocol-mcp`); the PyPI package mnemo-protocol-mcp is its install name.
 
 ## Contract files
 
@@ -91,7 +91,7 @@ An installable agent skill is published at https://www.trymnemo.com/.well-known/
 - To keep data in an accountless namespace for good: it is purged at `expires_at` (a funded namespace: at `retained_until`) unless a person promotes it.
 - For raw text, images, audio or video: Mnemo works on embedding vectors (512–4096 numbers).
 - When your pipeline must keep the original vector bit-for-bit: embed returns a perturbed copy that you store in its place.
-- Through MCP: there is no public MCP server; use the HTTP API.
+- Through a hosted MCP endpoint: there is none. Mnemo's MCP server, Mnemo Protocol MCP, runs locally over stdio (`uvx mnemo-protocol-mcp`) and calls this API with your own credential; see the [MCP guide](https://github.com/MnemoProtocol/mnemo-sdk/blob/main/docs/mcp.md).
 - On the accountless path (any payment rail), for personal data subject to EEA, UK or Swiss data protection law (see the DPA note in [`llms.txt`](llms.txt)).
 
 ## Legal

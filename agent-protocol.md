@@ -630,7 +630,10 @@ curl -s -i -X POST $API/v1/agent/namespace/fund -H "X-Mnemo-Capability: $CAP"
 
 ## 13. Not in v1
 
-- **MCP**: MCP support is planned; there is no public MCP server today. Use the HTTP API.
+- **A hosted MCP endpoint**: Mnemo's MCP server, Mnemo Protocol MCP, is local. It runs on the caller's machine over stdio
+  (`uvx mnemo-protocol-mcp`, or `pip install "mnemo-protocol[mcp]"`), calls this API with the one credential in its own
+  environment, and never pays, signs or funds: a `402` is returned to its caller as data. See
+  https://github.com/MnemoProtocol/mnemo-sdk/blob/main/docs/mcp.md.
 - Renewing or extending an unfunded ephemeral namespace (a burst keeps a namespace usable for its funded window,
   §4.1; to keep data longer, a signed-in person can promote it, and its plan's retention then applies, §8, §9).
 - Notifications, webhooks or callbacks — Mnemo never contacts an agent.

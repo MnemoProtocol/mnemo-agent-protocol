@@ -29,7 +29,8 @@
         "api_key_x402": "Calls authenticated with an account API key use the account's plan and never fall back to x402.",
         "machine_payment_entitlement": "If a machine payment settles but the verification cannot be executed, a paid entitlement to one verification is recorded for that namespace. It is bound to the namespace, non-transferable, non-redeemable for money, USDC or any other asset, has no monetary value, and expires with the namespace."
       }
-    }
+    },
+    "x-guidance": "Mnemo Verify checks whether an embedding vector resolves to an object registered in your own namespace. Namespace first. 1) POST /v1/agent/namespaces with {} (free, no account) returns a capability once. 2) Send it as X-Mnemo-Capability on every call. 3) POST /v1/embed registers a vector and returns its watermarked copy and vector_uid (free); store and use the copy. 4) POST /v1/verify checks a vector for 0.01 USD: without credit it answers 402 with an x402 PAYMENT-REQUIRED header (and an MPP challenge); pay one challenge and resend the identical body with the same capability. A payment sent without a capability is not processed and not charged. Compare the returned vector_uid with the one you stored. verified=false is a normal result, not an error: a check that completes consumes one verification whether the answer is true or false, and whether it is paid singly or drawn from credits you already hold."
   },
   "externalDocs": {
     "description": "Mnemo Agent API protocol v1: the normative contract (auth, pricing, x402, retries, lineage, promotion, retention, limits, errors)",
@@ -481,6 +482,25 @@
           }
         ],
         "description": "Mnemo Verify checks whether a submitted vector resolves to an object registered to the caller's Mnemo account or namespace. The result is scoped to the caller: it cannot show whether a vector belongs to another party, and it says nothing about the truth, authorship or ownership of the content. verified=false means attribution could not be shown (for example the vector was never embedded here, was changed too much after embedding, or its retention ended); it is a safe outcome, not an error. With a namespace capability: 0.01 USD per healthy verification (positive or negative), paid at the 402 over any accepting rail — x402 on Base or MPP on Tempo (see the MPP note below). Without a paid credit: 402 with the challenge of each accepting rail (PAYMENT-REQUIRED and/or WWW-Authenticate: Payment); for x402, pay and resend the same request with PAYMENT-SIGNATURE. A verification Mnemo cannot complete is 503 and costs nothing. With an account API key, verification uses the account's subscription plan (https://www.trymnemo.com/pricing): when its verifications are used up the answer is 402 insufficient_credits without PAYMENT-REQUIRED; x402 is never offered to an API key.\n\nMPP (alternative to x402): when MPP is offered the 402 also carries `WWW-Authenticate: Payment` (method `tempo`, USDC.e on Tempo, amount 10000). Pay it with a standard MPP client (the Tempo transfer must carry the attribution memo bound to the challenge; never build it by hand) and resend the identical body with `Authorization: Payment <credential>`; the 200 then carries `Payment-Receipt`. An MPP payment that is not final yet answers `503 payment_processing` (Retry-After: 30): resend the same credential, never pay again. A refused MPP credential answers 402 with a problem `type` and a fresh challenge; it bought nothing. A card is never offered here (single_verify). A funded namespace (burst_500) verifies on its burst credits: `402 funded_window_ended` during the 24-hour grace and `402 funded_credits_exhausted` when its credits are used, both without a challenge.",
+        "x-payment-info": {
+          "price": {
+            "mode": "fixed",
+            "currency": "USD",
+            "amount": "0.01"
+          },
+          "protocols": [
+            {
+              "x402": {}
+            },
+            {
+              "mpp": {
+                "method": "tempo",
+                "intent": "charge",
+                "currency": "USD"
+              }
+            }
+          ]
+        },
         "x-payment": {
           "protocol": "x402",
           "x402Version": 2,

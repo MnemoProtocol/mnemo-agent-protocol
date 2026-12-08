@@ -40,7 +40,7 @@ Leave `request_id` out of a paid verify: the payment identifies the operation, s
 - `409 request_in_progress`: wait a moment, then resend the identical body with the same `PAYMENT-SIGNATURE`. `409 Duplicate request_id`: use a new `request_id`, or leave it out.
 - `402` without `PAYMENT-REQUIRED` after you paid: this request was not funded (refused, or settlement not final yet). Resend the identical body with the same `PAYMENT-SIGNATURE`, with backoff; stop 90 minutes after its `validBefore`. Never create a second authorization automatically: a new one is a second payment. If the first settles late, it becomes a credit that the next verify in this namespace (sent without `PAYMENT-SIGNATURE`) uses.
 - `429`: wait `Retry-After` (120 requests/min per namespace; 5 namespace creation requests per clock hour per source; requests then refused with `429` or `503` can count too).
-- `403` with no credential: send `X-Mnemo-Capability`. `401`: invalid or expired capability.
+- `403` with no credential: send `X-Mnemo-Capability`. On `POST /v1/verify` the answer with no credential is `402` `namespace_required` instead: it states the price in `PAYMENT-REQUIRED` and names the free namespace route; nothing is charged, and a payment sent without a capability is not processed. `401`: invalid or expired capability.
 - `401` after `expires_at` (a funded namespace: after `retained_until`), `410 EPHEMERAL_NAMESPACE_EXPIRED`: the namespace is gone; create a new one. Exception: a funded namespace in its 24-hour grace answers `410` to embeds while `GET /v1/agent/namespace` still works — refill or promote it instead.
 - `404` on `POST /v1/agent/namespaces`: accountless access is not enabled on this deployment.
 

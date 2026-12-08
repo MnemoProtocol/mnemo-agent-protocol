@@ -613,7 +613,7 @@
             "$ref": "#/components/responses/Unauthorized"
           },
           "402": {
-            "description": "Payment required. `insufficient_credits` with PAYMENT-REQUIRED: pay and resend. Bare `{\"code\": \"insufficient_credits\"}` without the header after a payment was sent: this request was not funded (payment refused, or settlement not final yet); resend the identical body with the same PAYMENT-SIGNATURE, with backoff, and stop 90 minutes after its validBefore. Never create a second authorization automatically: a new one is a second payment. A first payment that settles late becomes a credit in this namespace, used by the next verify sent without PAYMENT-SIGNATURE. Without the header as `{\"detail\": …}`: under 120 s of lifetime left, or `ACCOUNTLESS_VERIFY_NOT_ENABLED`. The 402 that carries PAYMENT-REQUIRED (the x402 challenge) also states the Terms in its body (`terms_url`, `terms_version`, `privacy_url`, `dpa_url`); PAYMENT-REQUIRED itself is unchanged and does not contain them, and paying accepts the stated Terms version. With an API key: plain `{\"code\": \"insufficient_credits\"}`, no PAYMENT-REQUIRED, no x402. Funded namespace (burst_500): `funded_window_ended` (the 24-hour grace) or `funded_credits_exhausted` (credits used), both without a challenge: refill at POST /v1/agent/namespace/fund or promote. An MPP refusal adds RFC 9457 `type`, `title` and `status` to the challenge body.",
+            "description": "Payment required. `namespace_required` with PAYMENT-REQUIRED: no credential was sent; the body names the free POST /v1/agent/namespaces. Create a namespace and send its capability; a payment sent without a capability is not processed and not charged. `insufficient_credits` with PAYMENT-REQUIRED: pay and resend. Bare `{\"code\": \"insufficient_credits\"}` without the header after a payment was sent: this request was not funded (payment refused, or settlement not final yet); resend the identical body with the same PAYMENT-SIGNATURE, with backoff, and stop 90 minutes after its validBefore. Never create a second authorization automatically: a new one is a second payment. A first payment that settles late becomes a credit in this namespace, used by the next verify sent without PAYMENT-SIGNATURE. Without the header as `{\"detail\": …}`: under 120 s of lifetime left, or `ACCOUNTLESS_VERIFY_NOT_ENABLED`. The 402 that carries PAYMENT-REQUIRED (the x402 challenge) also states the Terms in its body (`terms_url`, `terms_version`, `privacy_url`, `dpa_url`); PAYMENT-REQUIRED itself is unchanged and does not contain them, and paying accepts the stated Terms version. With an API key: plain `{\"code\": \"insufficient_credits\"}`, no PAYMENT-REQUIRED, no x402. Funded namespace (burst_500): `funded_window_ended` (the 24-hour grace) or `funded_credits_exhausted` (credits used), both without a challenge: refill at POST /v1/agent/namespace/fund or promote. An MPP refusal adds RFC 9457 `type`, `title` and `status` to the challenge body.",
             "headers": {
               "PAYMENT-REQUIRED": {
                 "$ref": "#/components/headers/PaymentRequired"
@@ -637,6 +637,9 @@
                     },
                     {
                       "$ref": "#/components/schemas/FundedRefusal"
+                    },
+                    {
+                      "$ref": "#/components/schemas/NamespaceRequired"
                     }
                   ]
                 },
@@ -656,13 +659,32 @@
                     "value": {
                       "code": "insufficient_credits"
                     }
+                  },
+                  "namespace_required": {
+                    "summary": "No credential was sent (with PAYMENT-REQUIRED; nothing is charged)",
+                    "value": {
+                      "code": "namespace_required",
+                      "message": "This endpoint needs a namespace capability in the X-Mnemo-Capability header. Creating a namespace is free and needs no account. Payment is accepted only together with a capability.",
+                      "namespace": {
+                        "create": {
+                          "method": "POST",
+                          "url": "https://api.trymnemo.com/v1/agent/namespaces",
+                          "body": {},
+                          "cost": "free"
+                        },
+                        "header": "X-Mnemo-Capability"
+                      },
+                      "price_usd": "0.01",
+                      "openapi": "https://api.trymnemo.com/openapi.json",
+                      "payment_processed": false
+                    }
                   }
                 }
               }
             }
           },
           "403": {
-            "$ref": "#/components/responses/Forbidden"
+            "description": "A revoked API key (`API key revoked`), or this credential may not call this operation. A request with no credential at all answers 402 `namespace_required` on this operation, not 403."
           },
           "409": {
             "description": "`Duplicate request_id` (`{\"detail\": …}`), or `idempotency_key_reused` / `request_in_progress` (`{\"code\": …}`). After `request_in_progress`, wait, then resend the identical body with the same PAYMENT-SIGNATURE. `PAYMENT_UNRECOVERABLE_PAYLOAD_PURGED` (`{\"detail\": {\"code\": …}}`): a post-expiry recovery whose namespace data is already purged.",
@@ -2155,6 +2177,92 @@
             ],
             "format": "date-time",
             "description": "On funded_credits_exhausted: data is kept until then."
+          }
+        }
+      },
+      "NamespaceRequired": {
+        "type": "object",
+        "required": [
+          "code",
+          "namespace",
+          "payment_processed"
+        ],
+        "description": "POST /v1/verify was called with no credential. States the price and how to get a namespace; nothing is charged. A payment sent without a capability is not processed.",
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "namespace_required"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "namespace": {
+            "type": "object",
+            "required": [
+              "create",
+              "header"
+            ],
+            "properties": {
+              "create": {
+                "type": "object",
+                "required": [
+                  "method",
+                  "url"
+                ],
+                "properties": {
+                  "method": {
+                    "type": "string"
+                  },
+                  "url": {
+                    "type": "string",
+                    "format": "uri"
+                  },
+                  "body": {
+                    "type": "object"
+                  },
+                  "cost": {
+                    "type": "string"
+                  }
+                }
+              },
+              "header": {
+                "type": "string",
+                "description": "The header that carries the capability."
+              }
+            }
+          },
+          "price_usd": {
+            "type": "string",
+            "description": "Price of one verification in USD."
+          },
+          "openapi": {
+            "type": "string",
+            "format": "uri"
+          },
+          "payment_processed": {
+            "type": "boolean",
+            "description": "Always false: no payment is verified or settled without a capability."
+          },
+          "payment_note": {
+            "type": "string",
+            "description": "Present when a payment was sent without a capability."
+          },
+          "terms_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "terms_version": {
+            "type": "string"
+          },
+          "privacy_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "dpa_url": {
+            "type": "string",
+            "format": "uri"
           }
         }
       }

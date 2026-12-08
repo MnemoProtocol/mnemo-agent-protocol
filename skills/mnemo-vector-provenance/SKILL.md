@@ -161,7 +161,7 @@ Read the `402` and pay exactly one of the challenges it carries. Take recipient,
 - `401`: invalid or expired capability.
 - `410 EPHEMERAL_NAMESPACE_EXPIRED`: the namespace and its data are gone; create a new one.
   - Exception: a funded namespace in its grace answers `410` to embeds while `GET /v1/agent/namespace` still answers. Refill or promote it instead.
-- `403` with no credential: send `X-Mnemo-Capability`.
+- `403` with no credential: send `X-Mnemo-Capability`. On `POST /v1/verify` the answer with no credential is `402` `namespace_required` instead: it states the price and names the free namespace route; nothing is charged.
 - `400 vector_dimension_unsupported`: send 512 to 4096 dimensions.
 - `429`: wait `Retry-After`. Limits are 120 requests per minute per namespace and 5 namespace creations per clock hour per source.
 - `404` on namespace creation: accountless access is not enabled on this deployment. `404` on `/fund`: bursts are not sold on this deployment.
